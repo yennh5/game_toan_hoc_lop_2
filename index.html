@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Toán Cuối Học Kỳ 2 - Lớp 2</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #ff6b6b;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        p.subtitle {
+            text-align: center;
+            color: #555;
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+        .question-card {
+            background: #fafafa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        .question-card.correct {
+            border-color: #51cf66;
+            background: #ebfbee;
+        }
+        .question-card.incorrect {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+        .question-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2b8a3e;
+            margin-bottom: 15px;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            padding: 10px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option-label:hover {
+            background: #e3fafc;
+            border-color: #15aabf;
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+        .explanation {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .correct .explanation {
+            display: block;
+            background: #d3f9d8;
+            color: #2b8a3e;
+            border-left: 5px solid #40c057;
+        }
+        .incorrect .explanation {
+            display: block;
+            background: #ffe3e3;
+            color: #c92a2a;
+            border-left: 5px solid #fa5252;
+        }
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            background-color: #ff922b;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 30px;
+        }
+        .btn-submit:hover {
+            background-color: #f76707;
+        }
+        #result-board {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            background: #fff9db;
+            border-radius: 10px;
+            border: 2px dashed #fcc419;
+            font-size: 24px;
+            font-weight: bold;
+            color: #d9480f;
+        }
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 Bài Kiểm Tra Toán Lớp 2 - Cuối Học Kỳ 2</h1>
+    <p class="subtitle">Đọc kỹ câu hỏi, chọn đáp án đúng nhất rồi bấm "Nộp Bài" ở cuối trang nhé!</p>
+
+    <div id="quiz-container"></div>
+
+    <button class="btn-submit" onclick="submitQuiz()">Hoàn Thành & Nộp Bài 🚀</button>
+    <div id="result-board"></div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Số 'Bảy trăm linh năm' được viết là:", options: ["750", "705", "507", "75"], answer: 1, exp: "Số gồm 7 trăm, 0 chục và 5 đơn vị viết là 705." },
+        { q: "Số liền trước của số 500 là số nào?", options: ["499", "501", "490", "510"], answer: 0, exp: "Số liền trước nhỏ hơn số đã cho 1 đơn vị: 500 - 1 = 499." },
+        { q: "Trong các số: 345, 543, 435, 354. Số lớn nhất là:", options: ["345", "543", "435", "354"], answer: 1, exp: "So sánh chữ số hàng trăm: 5 > 4 > 3 nên 543 là số lớn nhất." },
+        { q: "Số gồm 8 trăm và 2 đơn vị là:", options: ["82", "820", "802", "208"], answer: 2, exp: "Hàng trăm là 8, hàng chục là 0, hàng đơn vị là 2. Ghép lại là 802." },
+        { q: "Dãy số nào được sắp xếp theo thứ tự từ bé đến lớn?", options: ["120, 125, 130, 135", "135, 130, 125, 120", "125, 120, 130, 135", "130, 135, 120, 125"], answer: 0, exp: "Các số tăng dần thêm 5 đơn vị: 120 rồi đến 125, 130, 135." },
+        
+        { q: "Kết quả của phép tính 34 + 48 là:", options: ["72", "82", "71", "81"], answer: 1, exp: "4 cộng 8 bằng 12, viết 2 nhớ 1. 3 cộng 4 bằng 7, thêm 1 bằng 8. Kết quả là 82." },
+        { q: "Kết quả của phép tính 100 - 27 là:", options: ["83", "63", "73", "72"], answer: 2, exp: "100 trừ 27 bằng 73." },
+        { q: "300 + 400 = ?", options: ["600", "700", "800", "900"], answer: 1, exp: "3 trăm cộng 4 trăm bằng 7 trăm (700)." },
+        { q: "Mỡ có 45 viên bi, Mỡ cho bạn 18 viên bi. Hỏi Mỡ còn lại bao nhiêu viên bi?", options: ["27 viên", "37 viên", "63 viên", "26 viên"], answer: 0, exp: "Thực hiện phép trừ: 45 - 18 = 27 (viên bi)." },
+        { q: "Một cửa hàng có 500kg gạo. Đã bán 200kg gạo. Hỏi cửa hàng còn lại bao nhiêu ki-lô-gam gạo?", options: ["200kg", "300kg", "400kg", "700kg"], answer: 1, exp: "500kg - 200kg = 300kg." },
+
+        { q: "2 x 6 = ?", options: ["8", "12", "14", "10"], answer: 1, exp: "Theo bảng nhân 2: 2 x 6 = 12." },
+        { q: "5 x 7 = ?", options: ["30", "35", "40", "45"], answer: 1, exp: "Theo bảng nhân 5: 5 x 7 = 35." },
+        { q: "Mỗi hộp có 5 cái bánh. Hỏi 8 hộp như thế có tất cả bao nhiêu cái bánh?", options: ["13 cái", "35 cái", "40 cái", "45 cái"], answer: 2, exp: "Ta lấy số bánh 1 hộp nhân với số hộp: 5 x 8 = 40 (cái bánh)." },
+        { q: "Phép nhân nào dưới đây có kết quả bằng 20?", options: ["2 x 9", "5 x 3", "2 x 10", "5 x 5"], answer: 2, exp: "2 x 10 = 20. (Ngoài ra 5 x 4 cũng bằng 20 nhưng không có trong đáp án)." },
+        { q: "Chị Muống mua 4 vỉ sữa, mỗi vỉ có 5 hộp. Hỏi chị Muống đã mua bao nhiêu hộp sữa?", options: ["9 hộp", "20 hộp", "15 hộp", "25 hộp"], answer: 1, exp: "Ta lấy số hộp 1 vỉ nhân với số vỉ: 5 x 4 = 20 (hộp)." },
+
+        { q: "14 : 2 = ?", options: ["6", "7", "8", "9"], answer: 1, exp: "Theo bảng chia 2: 14 chia 2 bằng 7." },
+        { q: "45 : 5 = ?", options: ["7", "8", "9", "10"], answer: 2, exp: "Theo bảng chia 5: 45 chia 5 bằng 9." },
+        { q: "Có 20 bông hoa cắm đều vào 5 lọ. Hỏi mỗi lọ có mấy bông hoa?", options: ["4 bông", "5 bông", "15 bông", "25 bông"], answer: 0, exp: "Muốn tìm số hoa mỗi lọ, ta làm phép chia: 20 : 5 = 4 (bông)." },
+        { q: "Mỡ có 18 quyển vở, Mỡ chia đều cho 2 anh em. Hỏi mỗi người được mấy quyển vở?", options: ["8 quyển", "9 quyển", "16 quyển", "20 quyển"], answer: 1, exp: "Ta lấy 18 chia đều cho 2 người: 18 : 2 = 9 (quyển vở)." },
+        { q: "Trong các phép chia sau, phép chia nào có thương lớn nhất?", options: ["10 : 2", "15 : 5", "16 : 2", "50 : 5"], answer: 3, exp: "10:2=5; 15:5=3; 16:2=8; 50:5=10. Thương 10 là lớn nhất." },
+
+        { q: "1 km = ... m. Số thích hợp điền vào chỗ chấm là:", options: ["10", "100", "1000", "10000"], answer: 2, exp: "Ghi nhớ: 1 ki-lô-mét (km) bằng 1000 mét (m)." },
+        { q: "Độ dài đường gấp khúc gồm 3 đoạn thẳng dài lần lượt là 2cm, 4cm, 5cm là:", options: ["9cm", "10cm", "11cm", "12cm"], answer: 2, exp: "Độ dài đường gấp khúc bằng tổng các đoạn thẳng: 2 + 4 + 5 = 11 (cm)." },
+        { q: "Đoạn đường từ nhà Mỡ đến trường dài khoảng:", options: ["2 m", "2 km", "2 cm", "2 mm"], answer: 1, exp: "Đoạn đường đi học thường đo bằng ki-lô-mét (km)." },
+        { q: "1 mét (m) bằng bao nhiêu xăng-ti-mét (cm)?", options: ["10 cm", "100 cm", "1000 cm", "1 cm"], answer: 1, exp: "Ghi nhớ: 1 mét (m) = 100 xăng-ti-mét (cm)." },
+        { q: "Bút chì của em dài khoảng:", options: ["15 m", "15 km", "15 cm", "15 mm"], answer: 2, exp: "Bút chì nhỏ gọn nên đơn vị đo thích hợp là xăng-ti-mét (cm)." },
+
+        { q: "Hình tam giác có mấy cạnh?", options: ["2 cạnh", "3 cạnh", "4 cạnh", "5 cạnh"], answer: 1, exp: "Hình tam giác là hình có 3 cạnh." },
+        { q: "Tính chu vi hình tam giác có độ dài các cạnh là 3cm, 4cm và 5cm.", options: ["12cm", "10cm", "15cm", "7cm"], answer: 0, exp: "Chu vi hình tam giác bằng tổng độ dài 3 cạnh: 3 + 4 + 5 = 12 (cm)." },
+        { q: "Hình tứ giác có độ dài bốn cạnh đều bằng 5cm. Chu vi hình tứ giác đó là:", options: ["15cm", "20cm", "25cm", "10cm"], answer: 1, exp: "Vì 4 cạnh đều bằng nhau, ta có thể tính: 5 + 5 + 5 + 5 = 20 (cm) hoặc 5 x 4 = 20 (cm)." },
+        { q: "Quả bóng đá có dạng hình gì?", options: ["Hình trụ", "Hình cầu", "Hình tam giác", "Hình chữ nhật"], answer: 1, exp: "Quả bóng tròn xoay được mọi hướng, có dạng khối cầu (hình cầu)." },
+        { q: "Hộp sữa ông Thọ có dạng khối gì?", options: ["Khối lập phương", "Khối cầu", "Khối trụ", "Khối hộp chữ nhật"], answer: 2, exp: "Hộp sữa có hai mặt đáy hình tròn và thân dài, là dạng khối trụ." },
+
+        { q: "Một ngày có bao nhiêu giờ?", options: ["12 giờ", "20 giờ", "24 giờ", "60 giờ"], answer: 2, exp: "Ghi nhớ: Một ngày có 24 giờ." },
+        { q: "Lúc 8 giờ tối còn được gọi là:", options: ["18 giờ", "20 giờ", "22 giờ", "8 giờ sáng"], answer: 1, exp: "Cách tính giờ chiều/tối: 8 + 12 = 20 giờ." },
+        { q: "Tháng 2 thường có bao nhiêu ngày?", options: ["28 hoặc 29 ngày", "30 ngày", "31 ngày", "27 ngày"], answer: 0, exp: "Tháng 2 là tháng đặc biệt, năm thường có 28 ngày, năm nhuận có 29 ngày." },
+        { q: "Con chó nhà em cân nặng khoảng:", options: ["15 lít", "15 kg", "15 km", "15 m"], answer: 1, exp: "Đơn vị đo cân nặng (khối lượng) của con vật là ki-lô-gam (kg)." },
+        { q: "Chai nước suối lớn chứa khoảng:", options: ["1 kg", "1 km", "1 lít (l)", "1 mét (m)"], answer: 2, exp: "Đơn vị đo sức chứa (dung tích) của chất lỏng là lít (l)." },
+
+        { q: "Tìm x, biết: x + 25 = 60", options: ["x = 85", "x = 35", "x = 45", "x = 30"], answer: 1, exp: "Muốn tìm số hạng chưa biết (x), ta lấy tổng trừ đi số hạng kia: 60 - 25 = 35." },
+        { q: "Tìm y, biết: y - 18 = 42", options: ["y = 24", "y = 50", "y = 60", "y = 70"], answer: 2, exp: "Muốn tìm số bị trừ (y), ta lấy hiệu cộng với số trừ: 42 + 18 = 60." },
+        { q: "Đàn gà nhà Mỡ có 35 con gà mái và 17 con gà trống. Hỏi đàn gà nhà Mỡ có tất cả bao nhiêu con?", options: ["52 con", "42 con", "18 con", "53 con"], answer: 0, exp: "Tính tổng số gà: 35 + 17 = 52 (con)." },
+        { q: "Chị Muống hái được 45 quả dâu tây, Mỡ hái được ít hơn chị Muống 12 quả. Hỏi Mỡ hái được bao nhiêu quả dâu tây?", options: ["57 quả", "33 quả", "23 quả", "43 quả"], answer: 1, exp: "Bài toán ít hơn, ta làm phép trừ: 45 - 12 = 33 (quả)." },
+        { q: "Mỗi can đựng 5 lít nước mắm. Hỏi 7 can như thế đựng tất cả bao nhiêu lít nước mắm?", options: ["12 lít", "2 lít", "35 lít", "40 lít"], answer: 2, exp: "Ta lấy số lít của 1 can nhân với số can: 5 x 7 = 35 (lít)." }
+    ];
+
+    const quizContainer = document.getElementById("quiz-container");
+
+    // Render questions
+    questions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `question-${index}`;
+
+        let optionsHtml = '';
+        item.options.forEach((opt, optIndex) => {
+            optionsHtml += `
+                <label class="option-label">
+                    <input type="radio" name="q${index}" value="${optIndex}">
+                    ${opt}
+                </label>
+            `;
+        });
+
+        card.innerHTML = `
+            <div class="question-title">Câu ${index + 1}: ${item.q}</div>
+            <div class="options">${optionsHtml}</div>
+            <div class="explanation">
+                <strong>Giải thích:</strong> ${item.exp}
+            </div>
+        `;
+        quizContainer.appendChild(card);
+    });
+
+    function submitQuiz() {
+        let score = 0;
+        let answeredAll = true;
+
+        questions.forEach((item, index) => {
+            const card = document.getElementById(`question-${index}`);
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            
+            // Reset classes
+            card.classList.remove('correct', 'incorrect');
+
+            if (!selected) {
+                answeredAll = false;
+                return; // Bỏ qua chấm điểm câu chưa làm
+            }
+
+            const answerVal = parseInt(selected.value);
+            if (answerVal === item.answer) {
+                card.classList.add('correct');
+                score++;
+            } else {
+                card.classList.add('incorrect');
+                // Đánh dấu đáp án đúng
+                const correctLabel = card.querySelectorAll('.option-label')[item.answer];
+                correctLabel.style.backgroundColor = '#d3f9d8';
+                correctLabel.style.borderColor = '#2b8a3e';
+            }
+            
+            // Khóa không cho chọn lại
+            const radios = card.querySelectorAll('input[type="radio"]');
+            radios.forEach(radio => radio.disabled = true);
+        });
+
+        if (!answeredAll) {
+            alert("Bé ơi, bé chưa làm hết các câu kìa! Hãy kéo lên kiểm tra lại nhé.");
+            return;
+        }
+
+        const resultBoard = document.getElementById("result-board");
+        resultBoard.style.display = "block";
+        
+        let message = "";
+        if(score === 40) message = "🎉 Xuất sắc! Bé đạt điểm tối đa! 🌟";
+        else if(score >= 30) message = "👍 Rất giỏi! Bé nắm bài rất vững! ✨";
+        else if(score >= 20) message = "💪 Khá lắm! Bé cố gắng ôn tập thêm một chút nữa nhé!";
+        else message = "📚 Bé hãy xem kỹ phần giải thích để hiểu bài hơn nhé. Cố lên!";
+
+        resultBoard.innerHTML = `Bé làm đúng ${score} / 40 câu.<br>${message}`;
+        
+        // Cuộn xuống kết quả
+        resultBoard.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
